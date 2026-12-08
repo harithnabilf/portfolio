@@ -2,7 +2,7 @@
 
 My portfolio. Dark only, laid out the way apple.com lays out a product: big type, one idea per screen, the work as the picture.
 
-Live at <https://harithnabilf.github.io/portfolio/> until <https://harithnabil.me> is connected.
+Live at <https://harithnabil.me>.
 
 ## Pages
 
@@ -33,7 +33,7 @@ ffmpeg -i in.mp4 -map_metadata -1 -vf "scale=1280:-2" -c:v libx264 -preset slow 
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321/portfolio/
+npm run dev       # http://localhost:4321/
 npm run build     # type-checks, then builds into dist/
 ```
 
@@ -41,14 +41,15 @@ npm run build     # type-checks, then builds into dist/
 
 Every push to `main` builds and deploys through GitHub Actions (`.github/workflows/deploy.yml`). In the repository's **Settings → Pages**, **Source** must be **GitHub Actions**.
 
-## Connect harithnabil.me
+## The domain
 
-1. Claim the domain and add these DNS records at the registrar:
-   - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `CNAME` record for `www`: `harithnabilf.github.io`
-2. Wait until `nslookup harithnabil.me` returns those addresses.
-3. Create `public/CNAME` containing the single line `harithnabil.me` and push. The build sees the file and switches every link from `/portfolio/` to the root of the domain.
-4. In **Settings → Pages**, enter `harithnabil.me` as the custom domain and tick **Enforce HTTPS** once the certificate is ready.
+`harithnabil.me` is registered at Namecheap through the GitHub Student Developer Pack. It is free until 8 December 2027, then renews at Namecheap's normal price, so renew it before then or the site goes offline.
+
+- DNS at Namecheap (**Domain List → Manage → Advanced DNS**): four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `CNAME` record for `www` pointing to `harithnabilf.github.io`.
+- `public/CNAME` holds `harithnabil.me`. The build sees it and serves every page from the root of the domain; without it, links fall back to `/portfolio/`. Keep it.
+- In **Settings → Pages**, the custom domain is `harithnabil.me` and **Enforce HTTPS** is on. GitHub issues and renews the certificate itself.
+- `www.harithnabil.me` and the old <https://harithnabilf.github.io/portfolio/> both redirect here.
+- Leave the `harithnabilf.github.io` repository without a custom domain. If it gets one, every `harithnabilf.github.io/<project>/` link redirects to that domain, including the project links on this site.
 
 ## Built with
 
