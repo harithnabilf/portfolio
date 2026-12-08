@@ -1,74 +1,55 @@
-# Personal Portfolio
+# harithnabil.me
 
-A minimalist, high-performance personal portfolio website showcasing software projects, achievements, and development work. Hosted live via GitHub Pages.
+My portfolio. Dark only, laid out the way apple.com lays out a product: big type, one idea per screen, the work as the picture.
 
-**Live Website:** [https://harithnabilf.github.io/portfolio/](https://harithnabilf.github.io/portfolio/)
+Live at <https://harithnabilf.github.io/portfolio/> until <https://harithnabil.me> is connected.
 
----
+## Pages
 
-## Features
+- `/` home: the stage photo with the headline and email, Ongoing (Baca Kuat, then Lintas), Latest win (Muat Tak?), a link to past work, and Education.
+- `/work/` past work: every finished project, then open source.
 
-- **Minimalist Dark Theme:** Clean charcoal aesthetic (`#111111`) with restrained monochrome highlights and high-contrast typography.
-- **Fast & Dependency-Free:** Built with pure semantic HTML5, custom CSS3 (Flexbox and Grid), and vanilla JavaScript. Zero heavy client-side bundle bloat.
-- **Native Scroll Animations:** Smooth viewport fade-ins powered by the browser's native Intersection Observer API.
-- **Responsive Layout:** Adaptive styling optimized across mobile, tablet, and desktop screens.
-- **Graceful Media Fallbacks:** HTML5 Canvas fallback poster generator for embedded video demonstrations.
+## Change the content
 
----
+Everything on the pages comes from five files in `src/data/`:
 
-## Projects Showcased
+| File | What it holds |
+|---|---|
+| `site.ts` | Your name, the headline and the line under it, and the email written out under it (with a Copy button) |
+| `projects.ts` | Every project. `ongoing: true` puts it at the top of the home page, marked Ongoing, in the order of the file; `highlight: true` adds one finished project after them; everything else is on the past work page, where `featured: true` gives a full-width tile. `event` links the event's name to its page, `award` shows a prize in orange, `note` adds a line under the buttons, `hidden: true` leaves a project off the site, and a `video` replaces the screenshot with a player |
+| `opensource.ts` | Pull requests merged into other people's projects |
+| `education.ts` | Schools on the home page, newest first, with their logos from `src/assets/edu/` |
+| `socials.ts` | The icons in the top bar. To rename an account, change its `handle`; an empty handle hides it |
 
-- **Q-Up:** A real-time web-based virtual queue management system built with React, Node.js, Express, Socket.IO, and MongoDB. Awarded the Silver Medal at Pertandingan Inovasi Antara Asasi Malaysia (PITRAM) 2026.
-- **TeleSearch:** An AI-powered property search engine that parses and extracts structured real estate listings from Telegram chat channels using FastAPI, Telethon, and the Google Gemini API.
-- **Photron:** A 2-player local multiplayer arcade game built in C++ using the Simple and Fast Multimedia Library (SFML).
+Screenshots live in `src/assets/work/`, video posters in `src/assets/now/`, the stage photos in `src/assets/me/`. Astro resizes them and serves WebP at build time, so drop in the full-size file. Videos go in `public/videos/`; compress them first (about 7 MB each now):
 
----
-
-## Tech Stack
-
-- **Markup & Styling:** HTML5, CSS3, Modern Reset
-- **Scripting:** Vanilla JavaScript (ES6+)
-- **Typography:** Inter (via Google Fonts)
-- **Deployment:** GitHub Pages
-- **Development Tooling:** Vite, TypeScript
-
----
-
-## Project Structure
-
-```text
-portfolio/
-├── images/              # Achievement certificates and project media
-├── videos/              # Demo recordings and field footage
-├── index.html           # Main single-page document and embedded styles
-├── metadata.json        # Portfolio manifest and metadata
-├── package.json         # Local dev scripts and dependencies
-├── vite.config.ts       # Vite build configuration
-└── README.md            # Project documentation
+```sh
+ffmpeg -i in.mp4 -map_metadata -1 -vf "scale=1280:-2" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart public/videos/out.mp4
 ```
 
----
+`public/og.png` is the picture shown when the link is shared. It shows the stage photo with "I'm Harith." baked in, so make a new one if the headline changes.
 
-## Local Development
+## Run it
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/harithnabilf/portfolio.git
-   cd portfolio
-   ```
+```sh
+npm install
+npm run dev       # http://localhost:4321/portfolio/
+npm run build     # type-checks, then builds into dist/
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Deploy
 
-3. Start local development server:
-   ```bash
-   npm run dev
-   ```
+Every push to `main` builds and deploys through GitHub Actions (`.github/workflows/deploy.yml`). In the repository's **Settings → Pages**, **Source** must be **GitHub Actions**.
 
-4. Build production preview:
-   ```bash
-   npm run build
-   npm run preview
-   ```
+## Connect harithnabil.me
+
+1. Claim the domain and add these DNS records at the registrar:
+   - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `CNAME` record for `www`: `harithnabilf.github.io`
+2. Wait until `nslookup harithnabil.me` returns those addresses.
+3. Create `public/CNAME` containing the single line `harithnabil.me` and push. The build sees the file and switches every link from `/portfolio/` to the root of the domain.
+4. In **Settings → Pages**, enter `harithnabil.me` as the custom domain and tick **Enforce HTTPS** once the certificate is ready.
+
+## Built with
+
+Astro 7, plain CSS, Inter (on Apple devices the system's SF Pro is used instead) and Simple Icons. No client framework; the only script is the mobile menu.

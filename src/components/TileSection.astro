@@ -1,0 +1,49 @@
+---
+import type { Project } from '../data/projects';
+import ProjectTile from './ProjectTile.astro';
+
+interface Props {
+  /** Used for the heading's id. */
+  id: string;
+  title: string;
+  projects: Project[];
+}
+
+const { id, title, projects } = Astro.props;
+---
+
+<section class="tile-section" aria-labelledby={`${id}-title`}>
+  <header class="container">
+    <h2 class="t-section" id={`${id}-title`}>{title}</h2>
+  </header>
+  <div class="tile-section-tiles">
+    {projects.map((p) => <ProjectTile project={p} size="full" />)}
+  </div>
+</section>
+
+<style>
+  .tile-section {
+    padding-top: 24px;
+  }
+
+  .tile-section + .tile-section {
+    padding-top: 120px;
+  }
+
+  .tile-section-tiles {
+    display: grid;
+    gap: var(--gap);
+    margin-top: 40px;
+    padding-inline: var(--gap);
+  }
+
+  @media (max-width: 734px) {
+    .tile-section + .tile-section {
+      padding-top: 88px;
+    }
+    .tile-section-tiles {
+      margin-top: 28px;
+      padding-inline: 0;
+    }
+  }
+</style>

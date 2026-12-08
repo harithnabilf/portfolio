@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import TileSection from '../components/TileSection.astro';
+import PastTeaser from '../components/PastTeaser.astro';
+import Education from '../components/Education.astro';
+import { ongoing, highlight } from '../data/projects';
+---
+
+<Base>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <TileSection id="ongoing" title="Ongoing." projects={ongoing} />
+    <TileSection id="latest-win" title="Latest win." projects={[highlight]} />
+    <PastTeaser />
+    <Education />
+  </main>
+</Base>

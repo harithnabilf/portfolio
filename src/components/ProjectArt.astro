@@ -1,0 +1,258 @@
+---
+// Drawn pictures for projects that have no screenshot to show.
+interface Props {
+  kind: 'trails' | 'search' | 'markdown';
+}
+
+const { kind } = Astro.props;
+---
+
+{
+  kind === 'trails' && (
+    <div class="art art-trails" role="img" aria-label="A dark grid with two neon light trails, one pink and one blue, turning at right angles.">
+      <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMin slice">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="rgb(255 255 255 / 0.06)" stroke-width="1" />
+          </pattern>
+          <filter id="neon" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <rect width="600" height="340" fill="url(#grid)" />
+        <polyline
+          points="48,312 48,168 216,168 216,72 384,72 384,216 312,216"
+          fill="none"
+          stroke="#ff3ea5"
+          stroke-width="5"
+          stroke-linejoin="round"
+          filter="url(#neon)"
+        />
+        <polyline
+          points="552,24 552,264 456,264 456,120 288,120 288,264"
+          fill="none"
+          stroke="#2fb8ff"
+          stroke-width="5"
+          stroke-linejoin="round"
+          filter="url(#neon)"
+        />
+        <rect x="302" y="207" width="18" height="18" rx="3" fill="#ff3ea5" />
+        <rect x="279" y="255" width="18" height="18" rx="3" fill="#2fb8ff" />
+      </svg>
+    </div>
+  )
+}
+
+{
+  kind === 'search' && (
+    <div class="art art-search" role="img" aria-label="A search box over a list of property listings, each split into type, area, price and rooms.">
+      <div class="panel">
+        <div class="s-box">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>Shah Alam, under RM 1,500</span>
+        </div>
+        <ul class="s-rows">
+          <li>
+            <span>Flat</span>
+            <span>Seksyen 6</span>
+            <span>RM 900</span>
+            <span>2 bed</span>
+          </li>
+          <li>
+            <span>Terrace</span>
+            <span>Seksyen 7</span>
+            <span>RM 1,350</span>
+            <span>4 bed</span>
+          </li>
+          <li>
+            <span>Condo</span>
+            <span>Seksyen 13</span>
+            <span>RM 1,450</span>
+            <span>3 bed</span>
+          </li>
+          <li>
+            <span>Flat</span>
+            <span>Seksyen 24</span>
+            <span>RM 750</span>
+            <span>2 bed</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+{
+  kind === 'markdown' && (
+    <div class="art art-markdown" role="img" aria-label="A folder of monthly Markdown files next to one post, with its link, views and reactions.">
+      <div class="panel md">
+        <ul class="md-files">
+          <li>2026-06.md</li>
+          <li>2026-07.md</li>
+          <li class="is-open">2026-08.md</li>
+          <li>2026-09.md</li>
+        </ul>
+        <div class="md-doc">
+          <p class="md-h">## 14 Aug 2026, 09:12</p>
+          <p class="md-line w90" />
+          <p class="md-line w70" />
+          <p class="md-line w80" />
+          <p class="md-meta">t.me/channel/1284</p>
+          <p class="md-meta">2,431 views, 👍 18, ❤️ 2</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .art {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+  }
+
+  .panel {
+    width: min(92%, 480px);
+    height: 100%;
+    padding: 22px;
+    border-radius: 16px 16px 0 0;
+    background: var(--raised);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 -20px 80px -24px rgb(var(--glow) / 0.4);
+  }
+
+  /* Trails */
+
+  .art-trails svg {
+    width: min(100%, 560px);
+    height: 100%;
+    border-radius: 14px 14px 0 0;
+    background: #050507;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  /* Search */
+
+  .s-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #2c2c2e;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  .s-box span {
+    color: var(--text);
+  }
+
+  .s-rows {
+    margin-top: 14px;
+  }
+
+  .s-rows li {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr 0.8fr;
+    gap: 8px;
+    padding: 11px 4px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--text-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s-rows li span:nth-child(3) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Markdown */
+
+  .md {
+    display: grid;
+    grid-template-columns: 0.8fr 1.6fr;
+    gap: 16px;
+  }
+
+  .md-files li {
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  .md-files li::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 11px;
+    margin-right: 8px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    vertical-align: -1px;
+  }
+
+  .md-files .is-open {
+    background: #2c2c2e;
+    color: var(--text);
+  }
+
+  .md-doc {
+    padding: 4px 0;
+  }
+
+  .md-h {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-line {
+    height: 8px;
+    margin-top: 12px;
+    border-radius: 4px;
+    background: #2c2c2e;
+  }
+
+  .w90 {
+    width: 90%;
+  }
+  .w80 {
+    width: 80%;
+  }
+  .w70 {
+    width: 70%;
+  }
+
+  .md-meta {
+    margin-top: 12px;
+    color: var(--text-2);
+    font-size: 12px;
+  }
+
+  .md-meta + .md-meta {
+    margin-top: 4px;
+  }
+
+  @media (max-width: 734px) {
+    .md {
+      grid-template-columns: 1fr;
+    }
+    .md-files {
+      display: none;
+    }
+  }
+</style>

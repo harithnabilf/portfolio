@@ -1,0 +1,126 @@
+---
+import { contributions, mergedCount } from '../data/opensource';
+---
+
+<section class="oss" id="open-source" aria-labelledby="oss-title">
+  <div class="container">
+    <h2 class="t-section" id="oss-title">Open source.</h2>
+    <p class="oss-intro t-intro">{mergedCount} pull requests merged into other people’s projects.</p>
+
+    <ul class="oss-list">
+      {
+        contributions.map((c) => (
+          <li class="oss-repo">
+            <div class="oss-repo-head">
+              <h3 class="oss-name">
+                <a href={`https://github.com/${c.repo}`} target="_blank" rel="noopener">
+                  {c.repo}
+                </a>
+              </h3>
+              <p class="oss-about">{c.about}</p>
+            </div>
+            <ul class="oss-pulls">
+              {c.pulls.map((pr) => (
+                <li>
+                  <a href={`https://github.com/${c.repo}/pull/${pr.number}`} target="_blank" rel="noopener">
+                    <span class="oss-number">#{pr.number}</span>
+                    <span class="oss-title">{pr.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .oss {
+    padding: 160px 0 140px;
+  }
+
+  .oss-intro {
+    margin-top: 16px;
+    color: var(--text-2);
+  }
+
+  .oss-list {
+    margin-top: 56px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .oss-repo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 16px 48px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .oss-name {
+    font-size: 21px;
+    line-height: 1.19;
+    font-weight: 600;
+    letter-spacing: 0.011em;
+    overflow-wrap: anywhere;
+  }
+
+  .oss-name a {
+    color: var(--text);
+  }
+
+  .oss-about {
+    margin-top: 6px;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.42859;
+    letter-spacing: -0.016em;
+  }
+
+  .oss-pulls {
+    display: grid;
+    gap: 2px;
+  }
+
+  .oss-pulls a {
+    display: grid;
+    grid-template-columns: 4.2em minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 12px;
+    margin-inline: -12px;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.016em;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .oss-pulls a:hover {
+    background: var(--tile);
+    text-decoration: none;
+  }
+
+  .oss-number {
+    color: var(--link);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .oss-title {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 734px) {
+    .oss {
+      padding: 104px 0 96px;
+    }
+    .oss-list {
+      margin-top: 40px;
+    }
+    .oss-repo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

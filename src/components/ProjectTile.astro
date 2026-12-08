@@ -1,0 +1,344 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import ProjectArt from './ProjectArt.astro';
+import VideoPlayer from './VideoPlayer.astro';
+
+interface Props {
+  project: Project;
+  /** "full" is a full-width tile; "half" sits two to a row. */
+  size?: 'full' | 'half';
+}
+
+const { project: p, size = 'full' } = Astro.props;
+const full = size === 'full';
+const headingId = `${p.slug}-name`;
+// A portrait or tall video sits beside the words instead of under them.
+const side = full && !!p.video && p.video.shape !== 'wide';
+---
+
+<article
+  class:list={['tile', `tile-${size}`, { 'has-phone': !!p.phone, 'tile-side': side }]}
+  id={p.slug}
+  aria-labelledby={headingId}
+  style={`--glow: ${p.glow}`}
+>
+  <div class="tile-copy">
+    <p class:list={['tile-credit', { 'is-award': p.award }]}>
+      {p.award && `${p.award}, `}
+      {
+        p.event ? (
+          <>
+            {!p.award && p.event.before && `${p.event.before} `}
+            <a href={p.event.url} target="_blank" rel="noopener">
+              {p.event.name}
+              <span class="visually-hidden"> (event page, opens in a new tab)</span>
+            </a>
+            {p.event.after}
+          </>
+        ) : (
+          p.credit
+        )
+      }
+    </p>
+    <h3 class:list={['tile-name', full ? 't-tile' : 't-card']} id={headingId}>{p.name}</h3>
+    <p class:list={['tile-tagline', full ? 't-tile-sub' : 't-card-sub']}>{p.tagline}</p>
+    <p class="tile-summary">{p.summary}</p>
+    <p class="tile-stack">Made with {p.stack.join(', ')}</p>
+
+    <div class="tile-actions actions">
+      {
+        p.primary && (
+          <a class="button" href={p.primary.href} target="_blank" rel="noopener">
+            {p.primary.label}
+            <span class="visually-hidden"> {p.name} (opens in a new tab)</span>
+          </a>
+        )
+      }
+      {
+        p.secondary && (
+          <a class="button button-secondary" href={p.secondary.href} target="_blank" rel="noopener">
+            {p.secondary.label}
+            <span class="visually-hidden"> {p.name} (opens in a new tab)</span>
+          </a>
+        )
+      }
+      {
+        p.source && p.primary?.href !== p.source && (
+          <a class="chevron-link" href={p.source} target="_blank" rel="noopener">
+            Source<span class="visually-hidden"> code for {p.name} on GitHub (opens in a new tab)</span>
+          </a>
+        )
+      }
+    </div>
+    {p.note && <p class="tile-note">{p.note}</p>}
+  </div>
+
+  <div class:list={['tile-media', { 'is-bare': p.imageFrame === 'none', 'has-video': !!p.video }]}>
+    {
+      p.video ? (
+        <VideoPlayer video={p.video} />
+      ) : p.image ? (
+        <Image
+          class="tile-shot"
+          src={p.image}
+          alt={p.imageAlt ?? ''}
+          widths={full ? [640, 1000, 1400, 2000] : [480, 800, 1200]}
+          sizes={full ? '(max-width: 734px) 92vw, min(1000px, 80vw)' : '(max-width: 734px) 92vw, 44vw'}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <ProjectArt kind={p.art!} />
+      )
+    }
+    {
+      p.phone && (
+        <Image
+          class="tile-phone"
+          src={p.phone}
+          alt={p.phoneAlt ?? ''}
+          widths={[240, 360, 540]}
+          sizes="(max-width: 734px) 32vw, 240px"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    background: var(--tile);
+    text-align: center;
+    isolation: isolate;
+  }
+
+  /* A soft light in the project's colour, behind its picture. */
+  .tile::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto -10% -30% -10%;
+    height: 75%;
+    background: radial-gradient(50% 50% at 50% 60%, rgb(var(--glow) / 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .tile-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 720px);
+  }
+
+  .tile-full {
+    padding: 64px var(--gutter) 0;
+  }
+
+  .tile-half {
+    padding: 52px 32px 0;
+  }
+
+  .tile-credit {
+    margin-bottom: 8px;
+    color: var(--text-2);
+    font-size: 17px;
+    line-height: 1.23536;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  .tile-credit.is-award {
+    color: var(--award);
+  }
+
+  /* The event name links to the event's page: same colour as the line, with a quiet underline. */
+  .tile-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s var(--ease);
+  }
+
+  .tile-credit a:hover {
+    text-decoration-color: currentColor;
+  }
+
+
+  .tile-note {
+    max-width: 30em;
+    margin-top: 16px;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.42859;
+    letter-spacing: -0.016em;
+  }
+
+  .tile-tagline {
+    margin-top: 6px;
+  }
+
+  .tile-summary {
+    max-width: 36em;
+    margin-top: 16px;
+    color: var(--text-2);
+  }
+
+  .tile-half .tile-summary {
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.016em;
+  }
+
+  .tile-stack {
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.42859;
+    letter-spacing: -0.016em;
+  }
+
+  .tile-actions {
+    margin-top: 24px;
+  }
+
+  .tile-half .tile-actions .button {
+    padding: 8px 16px;
+    font-size: 14px;
+    line-height: 1.28577;
+    letter-spacing: -0.016em;
+  }
+
+  .tile-half .tile-actions .chevron-link {
+    font-size: 14px;
+  }
+
+  /* The picture sits at the bottom of the tile and runs off its lower edge. */
+
+  .tile-media {
+    position: relative;
+    width: min(1000px, 100%);
+    margin-top: 44px;
+    height: clamp(260px, 36vw, 500px);
+  }
+
+  .tile-half .tile-media {
+    width: 100%;
+    margin-top: 36px;
+    height: clamp(240px, 24vw, 340px);
+  }
+
+  /* A video is shown whole, with room below it, instead of running off the edge. */
+  .tile-media.has-video {
+    height: auto;
+    padding-bottom: 64px;
+  }
+
+  .tile-shot {
+    width: 100%;
+    height: auto;
+    border-radius: 14px 14px 0 0;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 -20px 80px -20px rgb(var(--glow) / 0.35);
+  }
+
+  .tile-half .tile-shot {
+    border-radius: 12px 12px 0 0;
+  }
+
+  .is-bare .tile-shot {
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-mask-image: radial-gradient(120% 100% at 50% 20%, #000 55%, transparent 85%);
+    mask-image: radial-gradient(120% 100% at 50% 20%, #000 55%, transparent 85%);
+  }
+
+  .has-phone .tile-media {
+    padding-right: min(14%, 120px);
+  }
+
+  .tile-phone {
+    position: absolute;
+    right: 0;
+    top: 12%;
+    width: min(24%, 220px);
+    border-radius: clamp(18px, 3vw, 34px);
+    border: clamp(4px, 0.6vw, 7px) solid #2c2c2e;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.12),
+      0 30px 60px -10px rgb(0 0 0 / 0.7);
+  }
+
+  /* Side by side: words on the left, a portrait video on the right. */
+  .tile-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 64px;
+    padding: 72px max(var(--gutter), (100% - var(--content)) / 2);
+    text-align: left;
+  }
+
+  .tile-side .tile-copy {
+    align-items: flex-start;
+  }
+
+  .tile-side .tile-actions {
+    justify-content: flex-start;
+  }
+
+  .tile-side .tile-media.has-video {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 734px) {
+    .tile-full {
+      padding-top: 48px;
+    }
+    .tile-half {
+      padding: 44px var(--gutter) 0;
+    }
+    .tile-media,
+    .tile-half .tile-media {
+      height: clamp(200px, 56vw, 300px);
+      margin-top: 32px;
+    }
+    .tile-media.has-video {
+      height: auto;
+      padding-bottom: 40px;
+    }
+    .tile-side {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 32px;
+      padding: 48px var(--gutter);
+      text-align: center;
+    }
+    .tile-side .tile-copy {
+      align-items: center;
+    }
+    .tile-side .tile-actions {
+      justify-content: center;
+    }
+    .tile-side .tile-media.has-video {
+      width: 100%;
+    }
+    .tile-shot {
+      border-radius: 10px 10px 0 0;
+    }
+  }
+</style>

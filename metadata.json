@@ -1,6 +1,0 @@
-{
-  "name": "Personal Portfolio",
-  "description": "Laman web portfolio peribadi Harith Nabil untuk permohonan jurusan Kejuruteraan Perisian di Universiti Kebangsaan Malaysia (UKM).",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

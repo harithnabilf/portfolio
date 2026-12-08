@@ -1,0 +1,223 @@
+---
+import { getImage } from 'astro:assets';
+import { site } from '../data/site';
+import stageWide from '../assets/me/stage-16x9.jpg';
+import stageTall from '../assets/me/stage-9x16.jpg';
+
+// The stage photo fills the hero: the wide crop on larger screens, the tall
+// crop on phones, with the headline over the empty blue part of the picture.
+const wide = await getImage({ src: stageWide, widths: [960, 1440, 1920], format: 'webp' });
+const tall = await getImage({ src: stageTall, widths: [540, 810, 1080], format: 'webp' });
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <picture class="hero-photo">
+    <source media="(max-width: 734px)" srcset={tall.srcSet.attribute} sizes="100vw" type="image/webp" />
+    <img
+      src={wide.src}
+      srcset={wide.srcSet.attribute}
+      sizes="100vw"
+      alt={`${site.name} speaking on stage with a microphone, in a dark suit and red tie.`}
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="hero-copy">
+    <h1 class="hero-title t-hero" id="hero-title">I'm {site.callName}.</h1>
+    <p class="hero-lede t-tile-sub">{site.headline}</p>
+    <p class="hero-email">
+      <span class="hero-email-address">{site.email}</span>
+      <button class="hero-email-copy" type="button" data-copy={site.email}>
+        <span data-copy-label>Copy</span>
+        <span class="visually-hidden"> email address</span>
+      </button>
+      <span class="visually-hidden" role="status" data-copy-status></span>
+    </p>
+  </div>
+</section>
+
+<script>
+  // Copy the email address, and say so on the button for a moment.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.querySelector('[data-copy-label]');
+    const status = button.parentElement?.querySelector('[data-copy-status]');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+      } catch {
+        // Clipboard blocked: select the address so it can be copied by hand.
+        const address = button.parentElement?.querySelector('.hero-email-address');
+        if (address) getSelection()?.selectAllChildren(address);
+        return;
+      }
+      if (label) label.textContent = 'Copied';
+      if (status) status.textContent = 'Email address copied';
+      button.classList.add('is-copied');
+      setTimeout(() => {
+        if (label) label.textContent = 'Copy';
+        if (status) status.textContent = '';
+        button.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    /* As tall as the screen, but never taller than the 16:9 photo. */
+    min-height: max(560px, min(calc(100svh - var(--nav-h)), 56.25vw));
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 30%;
+    opacity: 0.9;
+  }
+
+  /* Darken the left, where the words sit, and fade the bottom into the page. */
+  .hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, rgb(0 0 0 / 0.65) 0%, rgb(0 0 0 / 0.25) 45%, transparent 65%),
+      linear-gradient(to bottom, transparent 50%, var(--black) 94%);
+  }
+
+  .hero-copy {
+    width: min(var(--content), 100% - 2 * var(--gutter));
+    margin-inline: auto;
+  }
+
+  .hero-title {
+    max-width: 8em;
+  }
+
+  .hero-lede {
+    max-width: 17em;
+    margin-top: 16px;
+    color: rgb(245 245 247 / 0.86);
+    font-weight: 600;
+  }
+
+  .hero-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 28px;
+    color: rgb(245 245 247 / 0.86);
+    font-size: 17px;
+    letter-spacing: -0.022em;
+  }
+
+  .hero-email-address {
+    user-select: all;
+  }
+
+  .hero-email-copy {
+    padding: 4px 12px;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 980px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+
+  .hero-email-copy:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .hero-email-copy.is-copied {
+    border-color: rgb(48 209 88 / 0.7);
+    color: #30d158;
+  }
+
+  @media (max-width: 734px) {
+    .hero-email {
+      justify-content: center;
+      margin-top: 20px;
+      font-size: 15px;
+    }
+  }
+
+  @media (max-width: 734px) {
+    .hero {
+      align-items: start;
+      min-height: min(170vw, calc(100svh - var(--nav-h)));
+    }
+    .hero-photo img {
+      object-position: 50% 100%;
+    }
+    .hero-photo::after {
+      background:
+        linear-gradient(to bottom, rgb(0 0 0 / 0.55) 0%, transparent 40%),
+        linear-gradient(to bottom, transparent 70%, var(--black) 100%);
+    }
+    .hero-copy {
+      padding-top: 56px;
+      text-align: center;
+    }
+    .hero-title,
+    .hero-lede {
+      margin-inline: auto;
+    }
+  }
+
+  /* One entrance on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-photo {
+      animation: photo-in 2s var(--ease) both;
+    }
+    .hero-title,
+    .hero-lede,
+    .hero-email {
+      animation: hero-in 1.4s var(--ease) both;
+    }
+    .hero-title {
+      animation-delay: 0.3s;
+    }
+    .hero-lede {
+      animation-delay: 0.45s;
+    }
+    .hero-email {
+      animation-delay: 0.6s;
+    }
+  }
+
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(24px);
+    }
+  }
+</style>

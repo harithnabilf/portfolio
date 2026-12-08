@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import { past, highlight } from '../data/projects';
+import { withBase } from '../utils/url';
+
+// The highlight is already on the home page, so the teaser points at the rest.
+const others = past.filter((p) => p !== highlight);
+const shown = others.filter((p) => p.image).slice(0, 4);
+const named = others.slice(0, 3).map((p) => p.name);
+---
+
+<section class="past" aria-labelledby="past-title">
+  <a class="past-tile" href={withBase('/work/')}>
+    <h2 class="t-tile" id="past-title">Past work.</h2>
+    <p class="past-sub t-tile-sub">{named.join(', ')} and {others.length - named.length} more, plus open source.</p>
+    <span class="past-link chevron-link">See past work</span>
+    <div class="past-strip" aria-hidden="true">
+      {
+        shown.map((p) => (
+          <Image src={p.image!} alt="" widths={[320, 480, 640]} sizes="(max-width: 734px) 45vw, 22vw" loading="lazy" />
+        ))
+      }
+    </div>
+  </a>
+</section>
+
+<style>
+  .past {
+    margin-top: var(--gap);
+    padding: 0 var(--gap);
+  }
+
+  .past-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    padding: 64px var(--gutter) 0;
+    background: var(--tile);
+    color: var(--text);
+    text-align: center;
+  }
+
+  .past-tile:hover {
+    text-decoration: none;
+  }
+
+  .past-sub {
+    margin-top: 6px;
+    color: var(--text-2);
+  }
+
+  .past-link {
+    margin-top: 20px;
+    color: var(--link);
+    font-size: 17px;
+  }
+
+  .past-tile:hover .past-link {
+    text-decoration: underline;
+  }
+
+  .past-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    width: min(1100px, 100%);
+    /* Shorter than the pictures, so they run off the bottom of the tile. */
+    height: clamp(96px, 10vw, 140px);
+    margin-top: 48px;
+  }
+
+  .past-strip :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: 0 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition: transform 0.5s var(--ease);
+  }
+
+  .past-tile:hover .past-strip :global(img) {
+    transform: translateY(-8px);
+  }
+
+  @media (max-width: 734px) {
+    .past {
+      padding: 0;
+    }
+    .past-tile {
+      padding-top: 48px;
+    }
+    .past-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      height: 80px;
+      margin-top: 32px;
+    }
+    .past-strip :global(img:nth-child(n + 3)) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .past-strip :global(img) {
+      transition: none;
+    }
+  }
+</style>

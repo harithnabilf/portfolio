@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+---
+
+<Base title="Page not found">
+  <main id="main" class="missing">
+    <h1 class="t-section">This page doesn’t exist.</h1>
+    <p class="t-intro">The link may be old, or the page may have moved.</p>
+    <a class="button" href={withBase('/')}>Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 20px;
+    min-height: 100svh;
+    padding: 0 var(--gutter);
+    text-align: center;
+  }
+  .missing p {
+    color: var(--text-2);
+    margin-bottom: 12px;
+  }
+</style>

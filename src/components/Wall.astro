@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import { projects } from '../data/projects';
+
+// One screenshot from each of six past projects, tilted back like a table of
+// screens; it stands up as you scroll. `focus` is the part to keep when cropped.
+const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
+const columns: [string, string][][] = [
+  [
+    ['weft', '50% 70%'],
+    ['airlock', '0% 0%'],
+  ],
+  [
+    ['muat-tak', '0% 0%'],
+    ['bara', '0% 0%'],
+  ],
+  [
+    ['confidence-under-pushback', '0% 0%'],
+    ['q-up', '50% 40%'],
+  ],
+];
+const wall = columns.map((col) => col.map(([slug, focus]) => ({ ...bySlug(slug), focus })));
+---
+
+<div class="wall" aria-hidden="true">
+  <div class="wall-stage">
+    {
+      wall.map((col) => (
+        <div class="wall-col">
+          {col.map((p) => (
+            <a class="wall-shot" href={`#${p.slug}`} tabindex="-1" style={`--glow: ${p.glow}; --focus: ${p.focus}`}>
+              <Image
+                src={p.image!}
+                alt=""
+                widths={[400, 640, 960]}
+                sizes="(max-width: 734px) 45vw, 32vw"
+                loading="eager"
+                decoding="async"
+              />
+            </a>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .wall {
+    position: relative;
+    width: min(var(--wide), 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    perspective: 1800px;
+    perspective-origin: 50% 0%;
+  }
+
+  .wall::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 45%;
+    background: linear-gradient(to bottom, transparent, var(--black) 92%);
+    pointer-events: none;
+  }
+
+  .wall-stage {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 1.6vw, 24px);
+    height: clamp(380px, 48vw, 660px);
+    overflow: hidden;
+    transform-origin: 50% 0%;
+  }
+
+  .wall-col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.6vw, 24px);
+  }
+
+  .wall-col:nth-child(2) {
+    margin-top: clamp(40px, 6vw, 96px);
+  }
+
+  .wall-col:nth-child(3) {
+    margin-top: clamp(16px, 2vw, 32px);
+  }
+
+  .wall-shot {
+    display: block;
+    overflow: hidden;
+    border-radius: clamp(10px, 1.2vw, 18px);
+    background: var(--tile);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 30px 80px -30px rgb(var(--glow) / 0.45);
+  }
+
+  .wall-shot :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: var(--focus, 0% 0%);
+  }
+
+  @media (max-width: 734px) {
+    .wall-stage {
+      grid-template-columns: repeat(2, 1fr);
+      height: min(300px, 78vw);
+    }
+    .wall-col:nth-child(3) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wall {
+      animation: wall-in 1.8s 0.3s var(--ease) both;
+    }
+    @supports (animation-timeline: view()) {
+      .wall-stage {
+        animation: wall-stand linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 55%;
+      }
+    }
+  }
+
+  @keyframes wall-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes wall-stand {
+    from {
+      transform: rotateX(32deg) scale(0.84);
+    }
+    to {
+      transform: rotateX(0deg) scale(1);
+    }
+  }
+</style>

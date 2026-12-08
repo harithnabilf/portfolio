@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import { education } from '../data/education';
+---
+
+<section class="edu" id="education" aria-labelledby="edu-title">
+  <div class="container">
+    <h2 class="t-section" id="edu-title">Education.</h2>
+    <ul class="edu-list">
+      {
+        education.map((s) => (
+          <li class="edu-item">
+            <div class="edu-logo">
+              <Image src={s.logo} alt={`${s.name} crest`} height={144} loading="lazy" />
+            </div>
+            <div class="edu-text">
+              <h3 class="edu-name">{s.name}</h3>
+              <p class="edu-study">{s.study}</p>
+              <p class="edu-dates">{s.dates}</p>
+              {s.detail && <p class="edu-detail">{s.detail}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .edu {
+    padding: 140px 0 140px;
+  }
+
+  .edu-list {
+    margin-top: 48px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .edu-item {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Just the crest, no box around it. */
+  .edu-logo {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 72px;
+  }
+
+  .edu-logo :global(img) {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .edu-name {
+    font-size: 21px;
+    line-height: 1.19;
+    font-weight: 600;
+    letter-spacing: 0.011em;
+  }
+
+  .edu-study {
+    margin-top: 4px;
+    color: var(--text);
+  }
+
+  .edu-dates,
+  .edu-detail {
+    margin-top: 2px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.016em;
+  }
+
+  .edu-detail {
+    margin-top: 8px;
+    color: var(--text);
+  }
+
+  @media (max-width: 734px) {
+    .edu {
+      padding: 104px 0 96px;
+    }
+    .edu-list {
+      margin-top: 32px;
+    }
+    .edu-item {
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 16px;
+      padding: 22px 0;
+    }
+    .edu-logo {
+      width: 52px;
+      height: 60px;
+    }
+    .edu-name {
+      font-size: 19px;
+    }
+  }
+</style>

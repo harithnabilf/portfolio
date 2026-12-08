@@ -1,8 +1,9 @@
 node_modules/
-build/
 dist/
-coverage/
+.astro/
+.env
+.env.*
 .DS_Store
+Thumbs.db
 *.log
-.env*
-!.env.example
+.claude/

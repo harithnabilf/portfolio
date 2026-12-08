@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Wall from '../components/Wall.astro';
+import Work from '../components/Work.astro';
+import OpenSource from '../components/OpenSource.astro';
+import { past } from '../data/projects';
+import { withBase } from '../utils/url';
+---
+
+<Base description="Hackathon builds, research and side projects by Harith Nabil.">
+  <Nav />
+  <main id="main">
+    <section class="intro" aria-labelledby="past-title">
+      <div class="container">
+        <a class="back chevron-back" href={withBase('/')}>Home</a>
+        <h1 class="t-hero" id="past-title">Past work.</h1>
+        <p class="intro-sub t-intro">
+          {past.length} projects from hackathons, research sprints, class and my own time, plus pull requests to open source.
+        </p>
+      </div>
+      <div class="intro-wall">
+        <Wall />
+      </div>
+    </section>
+    <Work />
+    <OpenSource />
+  </main>
+</Base>
+
+<style>
+  .intro {
+    padding-top: clamp(56px, 9vh, 104px);
+    /* clip, not hidden: a hidden overflow would freeze the wall's scroll timeline. */
+    overflow: clip;
+    text-align: center;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    margin-bottom: 20px;
+    font-size: 17px;
+  }
+
+  .back::before {
+    content: '';
+    width: 0.38em;
+    height: 0.38em;
+    border-bottom: 0.1em solid currentColor;
+    border-left: 0.1em solid currentColor;
+    transform: translateY(-0.06em) rotate(45deg);
+  }
+
+  .intro-sub {
+    max-width: 30em;
+    margin: 16px auto 0;
+    color: var(--text-2);
+  }
+
+  .intro-wall {
+    margin-top: clamp(48px, 7vh, 80px);
+  }
+</style>
