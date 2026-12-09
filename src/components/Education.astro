@@ -47,17 +47,19 @@ import { education } from '../data/education';
 
   /* Just the crest, no box around it. */
   .edu-logo {
-    display: grid;
-    place-items: center;
     width: 64px;
     height: 72px;
   }
 
   .edu-logo :global(img) {
-    width: auto;
+    /* Fill the box and shrink to fit, so every crest stays inside it
+       and lines up with the school name on narrow screens too. */
+    display: block;
+    width: 100%;
     height: 100%;
-    max-width: 100%;
+    max-width: none;
     object-fit: contain;
+    object-position: center top;
   }
 
   .edu-name {

@@ -88,7 +88,7 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'ILMU speech-to-text', 'Cloudflare Pages'],
     primary: { label: 'Try it', href: 'https://bacakuat.pages.dev/' },
     secondary: { label: 'See the entry', href: 'https://hackathon.ilmu.ai/works/266' },
-    note: "Voting isn't open yet. When it opens, you can vote for Baca Kuat on its entry page.",
+    note: 'Voting is open now. You can vote for Baca Kuat on its entry page.',
     source: gh('baca-kuat'),
     video: {
       src: 'videos/baca-kuat-demo.mp4',
